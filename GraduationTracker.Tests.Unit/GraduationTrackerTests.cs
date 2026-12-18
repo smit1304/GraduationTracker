@@ -5,6 +5,7 @@ using System.Linq;
 using GraduationTracker.Models;
 using GraduationTracker.Services;
 using GraduationTracker.Helpers;
+using GraduationTracker.Repositories;
 
 namespace GraduationTracker.Tests.Unit
 {
@@ -15,7 +16,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks80_GraduatesMagnaCumLaude()
         {
             // arrange 
-            var tracker = new GraduationTrackerService();
+            var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
@@ -47,7 +48,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks95_GraduatesSumaCumLaude()
         {
             // arrange 
-            var tracker = new Services.GraduationTrackerService();
+            var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
@@ -79,7 +80,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks50_GraduatesAverage()
         {
             // arrange 
-            var tracker = new Services.GraduationTrackerService();
+            var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
@@ -111,7 +112,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks40_DoesNotGraduate()
         {
             // arrange 
-            var tracker = new GraduationTrackerService();
+            var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
@@ -145,7 +146,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_OneMarkOutOfRange_Throws(int badMark)
         {
             // arrange
-            var tracker = new GraduationTrackerService();
+            var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,

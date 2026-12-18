@@ -11,6 +11,12 @@ namespace GraduationTracker.Services
 {
     public partial class GraduationTrackerService
     {   
+        private readonly IRepository _repository;
+        public GraduationTrackerService(IRepository repository)
+        {
+            _repository = repository;
+        }
+        
         public Tuple<bool, STANDING>  HasGraduated(Diploma diploma, Student student)
         {
             if(student.Courses.Any(c => c.Mark is < 0 or > 100))            
@@ -25,7 +31,7 @@ namespace GraduationTracker.Services
             {
                 for(int j = 0; j < student.Courses.Length; j++)
                 {
-                    var requirement = Repository.GetRequirement(diploma.Requirements[i]);
+                    var requirement = _repository.GetRequirement(diploma.Requirements[i]);
 
                     for (int k = 0; k < requirement.Courses.Length; k++)
                     {
