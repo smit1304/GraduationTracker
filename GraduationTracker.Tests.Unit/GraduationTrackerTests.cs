@@ -136,6 +136,34 @@ namespace GraduationTracker.Tests.Unit
             Assert.AreEqual(STANDING.Remedial, result.Item2);
         }
 
-        
+        [TestMethod]
+        [DataRow(-10)]
+        [DataRow(130)]
+        public void HasGraduated_OneMarkOutOfRange_Throws(int badMark)
+        {
+            // arrange
+            var tracker = new GraduationTracker();
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 4,
+                Requirements = new int[] { 100, 102, 103, 104 }
+            };
+            var student = new Student
+            {
+                Id = 1,
+                Courses = new Course[]
+                {
+                    new Course { Id = 1, Name = "Math", Mark = 90 },
+                    new Course { Id = 2, Name = "Science", Mark = 90 },
+                    new Course { Id = 3, Name = "Literature", Mark = 90 },
+                    new Course { Id = 4, Name = "Physical Education", Mark = badMark }
+                }
+            };
+
+            // act + assert
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => tracker.HasGraduated(diploma, student));
+        }
     }
 }
