@@ -3,10 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using GraduationTracker.Helpers;
+using GraduationTracker.Models;
+using GraduationTracker.Repositories;
 
-namespace GraduationTracker
+namespace GraduationTracker.Services
 {
-    public partial class GraduationTracker
+    public partial class GraduationTrackerService
     {   
         public Tuple<bool, STANDING>  HasGraduated(Diploma diploma, Student student)
         {

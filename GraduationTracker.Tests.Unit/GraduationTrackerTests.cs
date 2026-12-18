@@ -2,6 +2,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Linq;
+using GraduationTracker.Models;
+using GraduationTracker.Services;
+using GraduationTracker.Helpers;
 
 namespace GraduationTracker.Tests.Unit
 {
@@ -12,7 +15,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks80_GraduatesMagnaCumLaude()
         {
             // arrange 
-            var tracker = new GraduationTracker();
+            var tracker = new GraduationTrackerService();
             var diploma = new Diploma
             {
                 Id = 1,
@@ -44,7 +47,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks95_GraduatesSumaCumLaude()
         {
             // arrange 
-            var tracker = new GraduationTracker();
+            var tracker = new Services.GraduationTrackerService();
             var diploma = new Diploma
             {
                 Id = 1,
@@ -76,7 +79,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks50_GraduatesAverage()
         {
             // arrange 
-            var tracker = new GraduationTracker();
+            var tracker = new Services.GraduationTrackerService();
             var diploma = new Diploma
             {
                 Id = 1,
@@ -108,7 +111,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_AllMarks40_DoesNotGraduate()
         {
             // arrange 
-            var tracker = new GraduationTracker();
+            var tracker = new GraduationTrackerService();
             var diploma = new Diploma
             {
                 Id = 1,
@@ -142,7 +145,7 @@ namespace GraduationTracker.Tests.Unit
         public void HasGraduated_OneMarkOutOfRange_Throws(int badMark)
         {
             // arrange
-            var tracker = new GraduationTracker();
+            var tracker = new GraduationTrackerService();
             var diploma = new Diploma
             {
                 Id = 1,
