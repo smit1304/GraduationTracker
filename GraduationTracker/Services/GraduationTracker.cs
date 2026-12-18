@@ -10,6 +10,11 @@ namespace GraduationTracker
     {   
         public Tuple<bool, STANDING>  HasGraduated(Diploma diploma, Student student)
         {
+            if(student.Courses.Any(c => c.Mark is < 0 or > 100))            
+            {
+                throw new ArgumentOutOfRangeException("Every course mark must be between 0 and 100");
+            }
+
             var credits = 0;
             var average = 0;
         
