@@ -21,32 +21,37 @@ namespace GraduationTracker.Services
         {
             if(student.Courses.Any(c => c.Mark is < 0 or > 100))            
             {
-                throw new ArgumentOutOfRangeException("Every course mark must be between 0 and 100");
+                throw new ArgumentOutOfRangeException($"Every course mark must be between 0 and 100");
             }
 
             var credits = 0;
             var average = 0;
-        
-            for(int i = 0; i < diploma.Requirements.Length; i++)
-            {
-                for(int j = 0; j < student.Courses.Length; j++)
-                {
-                    var requirement = _repository.GetRequirement(diploma.Requirements[i]);
 
-                    for (int k = 0; k < requirement.Courses.Length; k++)
-                    {
-                        if (requirement.Courses[k] == student.Courses[j].Id)
-                        {
-                            average += student.Courses[j].Mark;
-                            if (student.Courses[j].Mark > requirement.MinimumMark)
-                            {
-                                credits += requirement.Credits;
-                            }
-                        }
-                    }
-                }
+            //fetch all requirements
+            var requirements = _repository.GetAllRequirements().ToDictionary(r => r.Id);
+            
+            // validate if diploma's requirements are present in database or requirements are empty same case
+            var missingRequirements = diploma.Requirements.Where(id => !requirements.ContainsKey(id)).ToArray();
+            if(missingRequirements.Length > 0)
+            {
+                throw new InvalidOperationException(
+                    $"Diploma {diploma.Id} references unknown requirements: {string.Join(", ", missingRequirements)}");
             }
 
+            // begin evaluating student
+            foreach(var req in diploma.Requirements)
+            {
+                foreach(var course in student.Courses
+                .Where(c => requirements[req].Courses.Contains(c.Id)))
+                {
+                    average += course.Mark;
+                    if (course.Mark > requirements[req].MinimumMark)
+                        credits += requirements[req].Credits;
+                }
+                
+            }
+ 
+ 
             average = average / student.Courses.Length;
 
             var standing = STANDING.None;

@@ -78,7 +78,12 @@ namespace GraduationTracker.Repositories
         public Requirement GetRequirement(int id)
         {
             Requirement requirement = requirements.FirstOrDefault(r => r.Id == id);
-            return requirement;
+            return  requirement;
+        }
+
+        public Requirement[] GetAllRequirements()
+        {
+            return requirements;
         }
 
         public Student GetStudent(int id)

@@ -169,5 +169,34 @@ namespace GraduationTracker.Tests.Unit
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(
                 () => tracker.HasGraduated(diploma, student));
         }
+
+        //throw exception if requirements are not found  
+        [TestMethod]
+        public void HasGraduated_RequirementNotFound_Throws()
+        {
+            // arrange
+            var tracker = new GraduationTrackerService(new FakeRepository(new Requirement[]{}));
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 4,
+                Requirements = new int[] { 100, 102, 103, 104, 9999 }
+            };
+            var student = new Student
+            {
+                Id = 1,
+                Courses = new Course[]
+                {
+                    new Course { Id = 1, Name = "Math", Mark = 90 },
+                    new Course { Id = 2, Name = "Science", Mark = 90 },
+                    new Course { Id = 3, Name = "Literature", Mark = 90 },
+                    new Course { Id = 4, Name = "Physical Education", Mark = 90 }
+                }
+            };
+            
+            // act + assert
+            Assert.ThrowsExactly<InvalidOperationException>(
+                () => tracker.HasGraduated(diploma, student));
+        }
     }
 }
