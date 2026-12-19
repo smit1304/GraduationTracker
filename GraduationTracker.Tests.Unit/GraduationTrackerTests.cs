@@ -198,5 +198,36 @@ namespace GraduationTracker.Tests.Unit
             Assert.ThrowsExactly<InvalidOperationException>(
                 () => tracker.HasGraduated(diploma, student));
         }
+
+        [TestMethod]
+        public void HasGraduated_CreditNotMet()
+        {
+            // arrange 
+            var tracker = new GraduationTrackerService(new FakeRepository());
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 99999,
+                Requirements = new int[] { 100, 102, 103, 104 }
+            };
+
+            var student = new Student
+            {
+                Id = 1,
+                Courses = new Course[]
+                {
+                    new Course{Id = 1, Name = "Math", Mark=3 },
+                    new Course{Id = 2, Name = "Science", Mark=3 },
+                    new Course{Id = 3, Name = "Literature", Mark=3 },
+                    new Course{Id = 4, Name = "Physichal Education", Mark=3 }
+                }
+            };
+
+            // act
+            var result = tracker.HasGraduated(diploma, student);
+
+            Assert.IsFalse(result.Item1);
+            Assert.AreEqual(STANDING.None, result.Item2);
+        }
     }
 }
