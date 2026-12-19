@@ -57,12 +57,14 @@ namespace GraduationTracker.Services
             // case: a students satisfies the credits but have lesser avg than 50
             // or student doesnt met the credits and avg could be anything 
             // both case student must not graduate 
-            
-            average = average / totalCoursesCount;
-
+           
             if (credits < diploma.Credits)
                 return Tuple.Create(false, STANDING.None);
 
+            if( totalCoursesCount == 0)
+                return Tuple.Create(false, STANDING.None);
+
+            average = average / totalCoursesCount;
             var standing = average switch
             {
                 >= 95 => STANDING.SumaCumLaude,
