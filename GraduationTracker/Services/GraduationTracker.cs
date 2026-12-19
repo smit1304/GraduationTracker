@@ -26,6 +26,7 @@ namespace GraduationTracker.Services
 
             var credits = 0;
             var average = 0;
+            var totalCoursesCount = 0;
 
             //fetch all requirements
             var requirements = _repository.GetAllRequirements().ToDictionary(r => r.Id);
@@ -45,42 +46,32 @@ namespace GraduationTracker.Services
                 .Where(c => requirements[req].Courses.Contains(c.Id)))
                 {
                     average += course.Mark;
+                    totalCoursesCount++;
                     if (course.Mark > requirements[req].MinimumMark)
                         credits += requirements[req].Credits;
                 }
-                
             }
  
- 
-            average = average / student.Courses.Length;
+            // in order to graduate student must full fill the credit requirement of the diploma 
+            // along with that student must obtain an average 50 or more.
+            // case: a students satisfies the credits but have lesser avg than 50
+            // or student doesnt met the credits and avg could be anything 
+            // both case student must not graduate 
+            
+            average = average / totalCoursesCount;
 
-            var standing = STANDING.None;
+            if (credits < diploma.Credits)
+                return Tuple.Create(false, STANDING.None);
 
-            if (average < 50)
-                standing = STANDING.Remedial;
-            else if (average < 80)
-                standing = STANDING.Average;
-            else if (average < 95)
-                standing = STANDING.MagnaCumLaude;
-            else if (average >= 95)
-                standing = STANDING.SumaCumLaude;
-            else 
-                standing = STANDING.None;
-
-            switch (standing)
+            var standing = average switch
             {
-                case STANDING.Remedial:
-                    return new Tuple<bool, STANDING>(false, standing);
-                case STANDING.Average:
-                    return new Tuple<bool, STANDING>(true, standing);
-                case STANDING.SumaCumLaude:
-                    return new Tuple<bool, STANDING>(true, standing);
-                case STANDING.MagnaCumLaude:
-                    return new Tuple<bool, STANDING>(true, standing);
+                >= 95 => STANDING.SumaCumLaude,
+                >= 80 => STANDING.MagnaCumLaude,
+                >= 50 => STANDING.Average,
+                _     => STANDING.Remedial,
+            };
 
-                default:
-                    return new Tuple<bool, STANDING>(false, standing);
-            } 
+            return Tuple.Create(standing != STANDING.Remedial, standing);
         }
     }
 }
