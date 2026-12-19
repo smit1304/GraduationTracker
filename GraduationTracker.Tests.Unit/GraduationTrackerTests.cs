@@ -229,5 +229,34 @@ namespace GraduationTracker.Tests.Unit
             Assert.IsFalse(result.Item1);
             Assert.AreEqual(STANDING.None, result.Item2);
         }
+
+        [TestMethod]
+        public void HasGraduated_DivedeByZero_Throws()
+        {
+            // arrange 
+            var tracker = new GraduationTrackerService(new FakeRepository());
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 4,
+                Requirements = new int[] { 100, 102, 103, 104 }
+            };
+
+            var student = new Student
+            {
+                Id = 1,
+                Courses = new Course[]
+                {
+                    
+                }
+            };
+
+            //act
+            var result = tracker.HasGraduated(diploma, student);
+
+            //arrange 
+            Assert.IsFalse(result.Item1);
+            Assert.AreEqual(STANDING.None,result.Item2);
+        }
     }
 }
