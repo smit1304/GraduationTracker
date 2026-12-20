@@ -27,6 +27,7 @@ namespace GraduationTracker.Services
             var credits = 0;
             var average = 0;
             var totalCoursesCount = 0;
+            var countedCourses = new HashSet<int>();
 
             //fetch all requirements
             var requirements = _repository.GetAllRequirements().ToDictionary(r => r.Id);
@@ -45,6 +46,10 @@ namespace GraduationTracker.Services
                 foreach(var course in student.Courses
                 .Where(c => requirements[req].Courses.Contains(c.Id)))
                 {
+                    // skip already counted course
+                    if(!countedCourses.Add(course.Id))
+                        continue;
+
                     average += course.Mark;
                     totalCoursesCount++;
                     if (course.Mark > requirements[req].MinimumMark)
