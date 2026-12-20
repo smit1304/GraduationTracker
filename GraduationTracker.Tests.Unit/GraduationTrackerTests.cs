@@ -235,5 +235,37 @@ namespace GraduationTracker.Tests.Unit
             Assert.IsFalse(result.Item1);
             Assert.AreEqual(Standing.None,result.Item2);
         }
+
+        [TestMethod]
+        public void HasGraduated_ExtraCourseOutsideDiploma_AverageNotCount()
+        {
+            // arrange 
+            var tracker = new GraduationTrackerService(new FakeRepository());
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 3,
+                Requirements = new int[] { 100, 102, 104 }
+            };
+
+            var student = new Student
+            {
+                Id = 1,
+                Courses = new Course[]
+                {
+                    new Course{Id = 1, Name = "Math", Mark=80 },
+                    new Course{Id = 2, Name = "Science", Mark=80 },
+                    new Course{Id = 31, Name = "Literature", Mark=80 },
+                    new Course{Id = 4, Name = "Physichal Education", Mark=80 }
+                }
+            };
+
+            // act
+            var result = tracker.HasGraduated(diploma, student);
+
+            // assert
+            Assert.IsTrue(result.Item1);
+            Assert.AreEqual(Standing.MagnaCumLaude, result.Item2);
+        }
     }
 }
