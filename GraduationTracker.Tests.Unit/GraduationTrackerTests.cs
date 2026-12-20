@@ -13,9 +13,14 @@ namespace GraduationTracker.Tests.Unit
     public class GraduationTrackerTests
     {
         [TestMethod]
-        public void HasGraduated_AllMarks80_GraduatesMagnaCumLaude()
+        [DataRow(50, STANDING.Average)]
+        [DataRow(79, STANDING.Average)]
+        [DataRow(80, STANDING.MagnaCumLaude)]
+        [DataRow(94, STANDING.MagnaCumLaude)]
+        [DataRow(95, STANDING.SumaCumLaude)]
+        [DataRow(100, STANDING.SumaCumLaude)]
+        public void HasGraduated_AverageBoundaries(int mark, STANDING expected)
         {
-            // arrange 
             var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
@@ -29,10 +34,10 @@ namespace GraduationTracker.Tests.Unit
                 Id = 1,
                 Courses = new Course[]
                 {
-                    new Course{Id = 1, Name = "Math", Mark=80 },
-                    new Course{Id = 2, Name = "Science", Mark=80 },
-                    new Course{Id = 3, Name = "Literature", Mark=80 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=80 }
+                    new Course{Id = 1, Name = "Math", Mark=mark },
+                    new Course{Id = 2, Name = "Science", Mark=mark },
+                    new Course{Id = 3, Name = "Literature", Mark=mark },
+                    new Course{Id = 4, Name = "Physichal Education", Mark=mark }
                 }
             };
 
@@ -41,50 +46,18 @@ namespace GraduationTracker.Tests.Unit
 
             // assert
             Assert.IsTrue(result.Item1);
-            Assert.AreEqual(STANDING.MagnaCumLaude, result.Item2);
+            Assert.AreEqual(expected, result.Item2);
         }
 
         [TestMethod]
-        public void HasGraduated_AllMarks95_GraduatesSumaCumLaude()
+        public void HasGraduated_CreditsMetButAverageBelow50_Remedia()
         {
             // arrange 
             var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
-                Credits = 4,
-                Requirements = new int[] { 100, 102, 103, 104 }
-            };
-
-            var student = new Student
-            {
-                Id = 1,
-                Courses = new Course[]
-                {
-                    new Course{Id = 1, Name = "Math", Mark=95 },
-                    new Course{Id = 2, Name = "Science", Mark=95 },
-                    new Course{Id = 3, Name = "Literature", Mark=95 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=95 }
-                }
-            };
-
-            // act
-            var result = tracker.HasGraduated(diploma, student);
-
-            // assert
-            Assert.IsTrue(result.Item1);
-            Assert.AreEqual(STANDING.SumaCumLaude, result.Item2);
-        }
-
-        [TestMethod]
-        public void HasGraduated_AllMarks50_GraduatesAverage()
-        {
-            // arrange 
-            var tracker = new GraduationTrackerService(new FakeRepository());
-            var diploma = new Diploma
-            {
-                Id = 1,
-                Credits = 4,
+                Credits = 3,
                 Requirements = new int[] { 100, 102, 103, 104 }
             };
 
@@ -94,41 +67,9 @@ namespace GraduationTracker.Tests.Unit
                 Courses = new Course[]
                 {
                     new Course{Id = 1, Name = "Math", Mark=50 },
-                    new Course{Id = 2, Name = "Science", Mark=50 },
-                    new Course{Id = 3, Name = "Literature", Mark=50 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=50 }
-                }
-            };
-
-            // act
-            var result = tracker.HasGraduated(diploma, student);
-
-            // assert
-            Assert.IsTrue(result.Item1);
-            Assert.AreEqual(STANDING.Average, result.Item2);
-        }
-
-        [TestMethod]
-        public void HasGraduated_AllMarks40_DoesNotGraduate()
-        {
-            // arrange 
-            var tracker = new GraduationTrackerService(new FakeRepository());
-            var diploma = new Diploma
-            {
-                Id = 1,
-                Credits = 4,
-                Requirements = new int[] { 100, 102, 103, 104 }
-            };
-
-            var student = new Student
-            {
-                Id = 1,
-                Courses = new Course[]
-                {
-                    new Course{Id = 1, Name = "Math", Mark=3 },
-                    new Course{Id = 2, Name = "Science", Mark=3 },
-                    new Course{Id = 3, Name = "Literature", Mark=3 },
-                    new Course{Id = 4, Name = "Physichal Education", Mark=3 }
+                    new Course{Id = 2, Name = "Science", Mark=70 },
+                    new Course{Id = 3, Name = "Literature", Mark= 60},
+                    new Course{Id = 4, Name = "Physichal Education", Mark=0 }
                 }
             };
 
@@ -143,6 +84,8 @@ namespace GraduationTracker.Tests.Unit
         [TestMethod]
         [DataRow(-10)]
         [DataRow(130)]
+        [DataRow(-1)]
+        [DataRow(101)]
         public void HasGraduated_OneMarkOutOfRange_Throws(int badMark)
         {
             // arrange
@@ -200,14 +143,16 @@ namespace GraduationTracker.Tests.Unit
         }
 
         [TestMethod]
-        public void HasGraduated_CreditNotMet()
+        [DataRow(9999)]
+        [DataRow(4)]
+        public void HasGraduated_CreditNotMet(int credits)
         {
             // arrange 
             var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
             {
                 Id = 1,
-                Credits = 99999,
+                Credits = credits,
                 Requirements = new int[] { 100, 102, 103, 104 }
             };
 
@@ -216,9 +161,9 @@ namespace GraduationTracker.Tests.Unit
                 Id = 1,
                 Courses = new Course[]
                 {
-                    new Course{Id = 1, Name = "Math", Mark=3 },
-                    new Course{Id = 2, Name = "Science", Mark=3 },
-                    new Course{Id = 3, Name = "Literature", Mark=3 },
+                    new Course{Id = 1, Name = "Math", Mark=60 },
+                    new Course{Id = 2, Name = "Science", Mark=60 },
+                    new Course{Id = 3, Name = "Literature", Mark=60 },
                     new Course{Id = 4, Name = "Physichal Education", Mark=3 }
                 }
             };
@@ -231,7 +176,7 @@ namespace GraduationTracker.Tests.Unit
         }
 
         [TestMethod]
-        public void HasGraduated_DivedeByZero_Throws()
+        public void HasGraduated_NoCourses_DoesNotGraduate()
         {
             // arrange 
             var tracker = new GraduationTrackerService(new FakeRepository());
@@ -284,8 +229,7 @@ namespace GraduationTracker.Tests.Unit
     	        }
     	    };
 
-            //Act 
-
+            //act 
             var result = tracker.HasGraduated(diploma, student);
 
             //assert

@@ -52,7 +52,7 @@ namespace GraduationTracker.Services
 
                     average += course.Mark;
                     totalCoursesCount++;
-                    if (course.Mark > requirements[req].MinimumMark)
+                    if (course.Mark >= requirements[req].MinimumMark)
                         credits += requirements[req].Credits;
                 }
             }
