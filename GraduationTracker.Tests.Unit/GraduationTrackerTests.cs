@@ -258,5 +258,39 @@ namespace GraduationTracker.Tests.Unit
             Assert.IsFalse(result.Item1);
             Assert.AreEqual(STANDING.None,result.Item2);
         }
+
+        [TestMethod]
+        public void HasGraduated_SameCourseInTwoReqruiements_CreditsCountedOnce()
+        {
+            var requirements = new Requirement[]
+	        {
+	            new Requirement { Id = 100, Name = "Math",         MinimumMark = 50, Courses = new int[] { 1 }, Credits = 1 },
+	            new Requirement { Id = 101, Name = "Applied Math", MinimumMark = 50, Courses = new int[] { 1 }, Credits = 1 }
+	        };
+
+            var tracker = new GraduationTrackerService( new FakeRepository(requirements));
+            var diploma = new Diploma
+            {
+                Id = 1,
+                Credits = 2,
+                Requirements = new int[] {100, 101}
+            };
+            var student = new Student
+    	    {
+    	        Id = 1,
+    	        Courses = new Course[]
+    	        {
+    	            new Course { Id = 1, Name = "Math", Mark = 90 }
+    	        }
+    	    };
+
+            //Act 
+
+            var result = tracker.HasGraduated(diploma, student);
+
+            //assert
+            Assert.IsFalse(result.Item1);
+            Assert.AreEqual(STANDING.None,result.Item2);
+        }
     }
 }
