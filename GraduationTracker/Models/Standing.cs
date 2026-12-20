@@ -1,9 +1,9 @@
-﻿namespace GraduationTracker.Helpers
+﻿namespace GraduationTracker.Models
 {
-    public enum STANDING
+    public enum Standing
     {
         None,
-        SumaCumLaude,
+        SummaCumLaude,
         MagnaCumLaude,
         Average,
         Remedial

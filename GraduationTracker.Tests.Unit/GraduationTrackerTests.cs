@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using GraduationTracker.Models;
 using GraduationTracker.Services;
-using GraduationTracker.Helpers;
 using GraduationTracker.Repositories;
 
 namespace GraduationTracker.Tests.Unit
@@ -13,13 +12,13 @@ namespace GraduationTracker.Tests.Unit
     public class GraduationTrackerTests
     {
         [TestMethod]
-        [DataRow(50, STANDING.Average)]
-        [DataRow(79, STANDING.Average)]
-        [DataRow(80, STANDING.MagnaCumLaude)]
-        [DataRow(94, STANDING.MagnaCumLaude)]
-        [DataRow(95, STANDING.SumaCumLaude)]
-        [DataRow(100, STANDING.SumaCumLaude)]
-        public void HasGraduated_AverageBoundaries(int mark, STANDING expected)
+        [DataRow(50, Standing.Average)]
+        [DataRow(79, Standing.Average)]
+        [DataRow(80, Standing.MagnaCumLaude)]
+        [DataRow(94, Standing.MagnaCumLaude)]
+        [DataRow(95, Standing.SummaCumLaude)]
+        [DataRow(100, Standing.SummaCumLaude)]
+        public void HasGraduated_AverageBoundaries(int mark, Standing expected)
         {
             var tracker = new GraduationTrackerService(new FakeRepository());
             var diploma = new Diploma
@@ -78,7 +77,7 @@ namespace GraduationTracker.Tests.Unit
 
             // assert
             Assert.IsFalse(result.Item1);
-            Assert.AreEqual(STANDING.Remedial, result.Item2);
+            Assert.AreEqual(Standing.Remedial, result.Item2);
         }
 
         [TestMethod]
@@ -172,7 +171,7 @@ namespace GraduationTracker.Tests.Unit
             var result = tracker.HasGraduated(diploma, student);
 
             Assert.IsFalse(result.Item1);
-            Assert.AreEqual(STANDING.None, result.Item2);
+            Assert.AreEqual(Standing.None, result.Item2);
         }
 
         [TestMethod]
@@ -201,11 +200,11 @@ namespace GraduationTracker.Tests.Unit
 
             //arrange 
             Assert.IsFalse(result.Item1);
-            Assert.AreEqual(STANDING.None,result.Item2);
+            Assert.AreEqual(Standing.None,result.Item2);
         }
 
         [TestMethod]
-        public void HasGraduated_SameCourseInTwoReqruiements_CreditsCountedOnce()
+        public void HasGraduated_SameCourseInTwoRequirements_CreditsCountedOnce()
         {
             var requirements = new Requirement[]
 	        {
@@ -234,7 +233,7 @@ namespace GraduationTracker.Tests.Unit
 
             //assert
             Assert.IsFalse(result.Item1);
-            Assert.AreEqual(STANDING.None,result.Item2);
+            Assert.AreEqual(Standing.None,result.Item2);
         }
     }
 }

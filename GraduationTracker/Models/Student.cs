@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using GraduationTracker.Helpers;
+using GraduationTracker.Models;
 
 namespace GraduationTracker.Models
 {
@@ -11,6 +11,6 @@ namespace GraduationTracker.Models
     {
         public int Id { get; set; }
         public Course[] Courses { get; set; }
-        public STANDING Standing { get; set; } = STANDING.None;
+        public Standing Standing { get; set; } = Standing.None;
     }
 }

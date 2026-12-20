@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using GraduationTracker.Helpers;
 using GraduationTracker.Models;
 using GraduationTracker.Repositories;
 
@@ -17,7 +16,7 @@ namespace GraduationTracker.Services
             _repository = repository;
         }
         
-        public Tuple<bool, STANDING>  HasGraduated(Diploma diploma, Student student)
+        public Tuple<bool, Standing>  HasGraduated(Diploma diploma, Student student)
         {
             if(student.Courses.Any(c => c.Mark is < 0 or > 100))            
             {
@@ -64,21 +63,21 @@ namespace GraduationTracker.Services
             // both case student must not graduate 
            
             if (credits < diploma.Credits)
-                return Tuple.Create(false, STANDING.None);
+                return Tuple.Create(false, Standing.None);
 
             if( totalCoursesCount == 0)
-                return Tuple.Create(false, STANDING.None);
+                return Tuple.Create(false, Standing.None);
 
             average = average / totalCoursesCount;
             var standing = average switch
             {
-                >= 95 => STANDING.SumaCumLaude,
-                >= 80 => STANDING.MagnaCumLaude,
-                >= 50 => STANDING.Average,
-                _     => STANDING.Remedial,
+                >= 95 => Standing.SummaCumLaude,
+                >= 80 => Standing.MagnaCumLaude,
+                >= 50 => Standing.Average,
+                _     => Standing.Remedial,
             };
 
-            return Tuple.Create(standing != STANDING.Remedial, standing);
+            return Tuple.Create(standing != Standing.Remedial, standing);
         }
     }
 }
